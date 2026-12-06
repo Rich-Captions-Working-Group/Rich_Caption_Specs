@@ -19,7 +19,7 @@ The `Block` is the foundational base class from which all other elements in the 
 
 ### Position No-Go Object
 
-Each object in the `positionNoGos` array defines a restricted rectangular area on the screen using percentages. `0,0` represents the top-left corner.
+Each object in the `positionNoGos` array defines a bounding box (restricted rectangular area) on the screen using percentages. `0,0` represents the top-left corner.
 
 | Property | Type    | Description                                                                           |
 | -------- | ------- | ------------------------------------------------------------------------------------- |
@@ -79,6 +79,10 @@ The `Header` is a global configuration object that sits at the beginning of ever
 | -------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `speakers`           | `Object` | A dictionary mapping unique `speakerID` integers to their default `speaker` object values (names and descriptions). These default values will be used if a `speakerID` is used but no other details are given.                     |
 | `supportedLanguages` | `Object` | Key-value pairs of ISO 639-1 language codes used in the file to their human-readable names (e.g., `{"pt-BR": "Brazilian Portuguese"}`). |
+
+Groups;
+`structuredTimeline`
+
 
 ---
 
@@ -151,7 +155,7 @@ Default `speaker` properties are defined in the `Header`. If there are any diffe
 | ---------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `isDiegetic`     | `Boolean` | Where the communication originates from. `true` if the source exists within the world of the video (e.g., a radio playing in a scene); `false` if external (e.g., a narrator). |
 | `visualPresence` | `Enum`    | How clearly visible the person communicating can be seen in the video. Options: `"FOCUS"`, `"CLEARLY_IN_FRAME"`, `"SOMEWHAT_IN_FRAME"` (particially obscured or only briefly in the shot), `"NOT_IN_FRAME"`.                                                       |
-| `location`       | `String`  | Descriptive location of the source (e.g., `"Behind the door"`, `"Over the PA system"`). |
+| `locationDescription`       | `String`  | Descriptive location of the source (e.g., `"Behind the door"`, `"Over the PA system"`). |
 
 #### Lexical Content Object (`lexicalContent`)
 
@@ -209,7 +213,7 @@ This example demonstrates a primarily English sentence with a Spanish phrase emb
   "source": {
     "isDiegetic": true,
     "visualPresence": "FOCUS",
-    "location": "Center stage"
+    "locationDescription": "Center stage"
   },
   "lexicalContent": {
     "original": {
@@ -534,7 +538,7 @@ Timing is optional. Where omitted, rendering systems may infer timing from the p
   "source": {
     "isDiegetic": true,
     "visualPresence": "NOT_IN_SHOT",
-    "location": "Radio behind the kitchen door"
+    "locationDescription": "Radio behind the kitchen door"
   },
 
   "musicMetadata": {
@@ -726,7 +730,7 @@ The following example describes a telephone ringing in an adjacent room to the l
   "source": {
     "isDiegetic": true,
     "visualPresence": "NOT_IN_SHOT",
-    "location": "Inside the neighbouring room",
+    "locationDescription": "Inside the neighbouring room",
     "direction": "LEFT"
   }
 }
@@ -743,7 +747,7 @@ The following example describes an aeroplane flying overhead, with its engine no
   "source": {
     "isDiegetic": true,
     "visualPresence": "CLEARLY_IN_SHOT",
-    "location": "An aeroplane flying overhead",
+    "locationDescription": "An aeroplane flying overhead",
     "direction": "LEFT",
     "movement": {
       "from": "LEFT",
@@ -1176,7 +1180,7 @@ The following example represents an engine starting, idling and then revving.
   "source": {
     "isDiegetic": true,
     "visualPresence": "CLEARLY_IN_SHOT",
-    "location": "A car parked in the foreground"
+    "locationDescription": "A car parked in the foreground"
   },
   "sonicDescription": {
     "loudness": "MEDIUM",
@@ -1403,7 +1407,7 @@ The following example describes a sound that develops from a faint mechanical wh
       "timeStart": 8,
       "timeStop": 12,
       "source": {
-        "location": "Helicopter",
+        "locationDescription": "Helicopter",
         "direction": "ABOVE"
       },
       "importance": 4,
@@ -1634,7 +1638,7 @@ The example deliberately omits `soundMetadata`, as it describes generic helicopt
 
 The `Misc` class represents caption information that is not directly present in the audio. Most often this is non-speech visual information, such as a translation of a sign written in another language, a correction of something stated on screen, or a news headline. Misc blocks may also carry information that a captioner or researcher chooses to add for a particular audience, such as descriptions of important visual events for viewers with low vision.
 
-Misc is intentionally open. It gives captioners and researchers a place to experiment with new kinds of caption content without requiring a new class for every idea. If a kind of Misc content becomes common and well defined, it may later be promoted to its own class.
+Misc is intentionally open. It gives captioners and researchers a place to experiment with new kinds of caption content without requiring a new class for every idea. If 
 
 ### Block-Level Properties
 
@@ -1779,3 +1783,8 @@ The intial version of the Rich Captioning Specifications was designed by Benjami
 
 - **Backward compatibility (Can't break VTT):**
   - The file must be able to be fed directly into an older, legacy player and still function.
+
+- **When in doubt, include:**
+  - This spec sheet is primarily for research applications. We don't yet know which of these will be used and which won't. We include it all at this stage, and will trim things down at a later stage. 
+
+# Change Log
