@@ -1,25 +1,36 @@
-Rich Captions uses an object-oriented approach...
+Rich Captions is a speculative format for closed-caption files that adds additional useful information to the caption file itself. The goal of Rich Caption (RC) files is (1) to empower caption users with more options to customize their closed-captioning experience, and (2) to represent relevent information about a video in a strcutured way 
 
-## Block
+ uses an object-oriented approach...
 
-The `Block` is the foundational base class from which all other elements in the format (such as `Speech`) inherit. It defines the universal properties required for temporal positioning, spatial constraints, editor annotations, and system tracking.
+*Key:*
+- `*`: Mandatory. This property must have a valid value.
+- `⬓`: This property contains information that may be shown in the caption itself. i.e., these are not customization parameters or other meta-data, but information that could appear on screen as a caption. 
 
-### Properties
 
+## Structured Timeline
+
+The `structuredTimeline` is an object that holds information that might extend beyond the duration of a single caption block.
+
+
+### Properties 
 | Property        | Type            | Description                                                                                                                                                          |
 | --------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `timeStart`     | `String`        | The precise timestamp when the block begins (e.g., `00:01:23.450`).                                                                                                  |
-| `timeStop`      | `String`        | The precise timestamp when the block ends (e.g., `00:01:28.000`).                                                                                                    |
-| `positionNoGos` | `Array<Object>` | An array of spatial bounding boxes (defined in X/Y percentages) where captions/UI must _not_ be placed to avoid obscuring on-screen text or crucial visual elements. |
-| `notes`         | `String`        | Free-form text for author comments, context, or translator instructions.                                                                                             |
-| `tags`          | `Array<String>` | An array of descriptive markers for categorization, conventionally prefixed with `#`.                                                                                |
-| `metadata`      | `Object`        | A nested object containing system and attribution data for the block.                                                                                                |
+| `marker` | `Object` | An interval of time from the video that should has a property to be annotated (e.g., scenes, chapters, longer pieces of music).|
+| `positionDoNotCover` | `Object` | An array of spatial bounding boxes (defined in X/Y percentages) where captions/UI must _not_ be placed to avoid obscuring on-screen text or crucial visual elements, as well as start/stop times for when the idenitifed area of the screen should _not_ be covered.|
 
----
 
-### Position No-Go Object
+### Marker Object (`marker`)
+| Property | Type    | Description                                                                           |
+| -------- | ------- | ------------------------------------------------------------------------------------- |
+| `type`   | `Enum` | Identify the reason that this time period is being marked. Options: `CHAPTER`, `SCENE`, `MUSIC_EVENT`, and `MISC`.  |
+| `markerStartTime`   | `String` | The precise timestamp when the marked interval begins (e.g., `00:01:23.450`).   |
+| `markerEndTime`   | `String` | The precise timestamp when the marked interval ends (e.g., `00:02:25.950`).   |
+| `markedIntervalID`   | `String` | A unique identifier for this marked interval. This allows multiple caption blocks to be associated with a longer event or occurance.|
 
-Each object in the `positionNoGos` array defines a bounding box (restricted rectangular area) on the screen using percentages. `0,0` represents the top-left corner.
+
+### Position Do Not Cover Object (`positionDoNotCover`)
+
+Each object in the `positionDoNotCover` array defines a bounding box (restricted rectangular area) on the screen using percentages. `0,0` represents the top-left corner.
 
 | Property | Type    | Description                                                                           |
 | -------- | ------- | ------------------------------------------------------------------------------------- |
@@ -27,6 +38,59 @@ Each object in the `positionNoGos` array defines a bounding box (restricted rect
 | `xMax`   | `Float` | The right-most edge of the restricted area as a percentage of screen width (0-100).   |
 | `yMin`   | `Float` | The top-most edge of the restricted area as a percentage of screen height (0-100).    |
 | `yMax`   | `Float` | The bottom-most edge of the restricted area as a percentage of screen height (0-100). |
+| `doNotCoverStartTime`   | `String` | The precise timestamp when the moment from which indicated area of the screen should not be covered (e.g., `00:01:23.450`).   |
+| `doNotCoverEndTime`   | `String` | The precise timestamp when the protection for indicated area of the screen ends (e.g., `00:02:25.950`).  |
+
+
+---
+
+### Example Representation
+
+```json
+{
+  "marker": {
+    "type": "MUSIC_EVENT",
+    "markerStartTime": "00:01:23.450",
+    "markerEndTime": "00:03:23.450",
+    "markedIntervalID": "OpeningSong"
+  },
+  "positionDoNotCover": [
+    {
+      "xMin": 5.0,
+      "xMax": 42.5,
+      "yMin": 78.0,
+      "yMax": 92.0,
+      "doNotCoverStartTime": "00:03:23.450",
+      "doNotCoverEndTime": "00:05:04.600"
+    },
+    {
+      "xMin": 82.0,
+      "xMax": 96.0,
+      "yMin": 4.0,
+      "yMax": 12.5,
+      "doNotCoverStartTime": "00:00:00.0",
+      "doNotCoverEndTime": "01:53:43.900"
+    }
+  ]
+}
+```
+
+
+## Block
+
+The `block` is the foundational base class from which all other elements in the format (such as `Speech`) inherit. It defines the universal properties required for temporal positioning, spatial constraints, editor annotations, and system tracking.
+
+
+### Properties
+
+| Property        | Type            | Description                                                                                                                                                          |
+| --------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `timeStart`*    | `String`        | The precise timestamp when the block begins (e.g., `00:01:23.450`).       |
+| `timeStop`*    | `String`        | The precise timestamp when the block ends (e.g., `00:01:28.000`).         |
+| `notes`         | `String`        | Free-form text for author comments, context, or translator instructions.   |
+| `tags`          | `Array<String>` | An array of descriptive markers for categorization, conventionally prefixed with `#`.    |
+| `metadata`      | `Object`        | A nested object containing system and attribution data for the block.      |
+
 
 ---
 
@@ -36,28 +100,20 @@ The `metadata` object encapsulates tracking information. This data does not impa
 
 | Property    | Type     | Description                                                                      |
 | ----------- | -------- | -------------------------------------------------------------------------------- |
-| `blockId`   | `String` | A universally unique identifier (e.g., UUID) for referencing the specific block. |
+| `blockId`*   | `String` | A universally unique identifier (e.g., UUID) for referencing the specific block. |
 | `author`    | `String` | The identifier of the user, system, or program that created the block.           |
-| `createdAt` | `String` | An ISO 8601 timestamp indicating when the block was generated.                   |
+| `createdAt`* | `String` | An ISO 8601 timestamp indicating when the block was generated.                   |
 | `updatedAt` | `String` | An ISO 8601 timestamp indicating when the block was last modified.               |
 
 ---
 
-### Example Representation
+### Example (`block`)
 
 ```json
 {
-  "type": "Block",
+  "type": "block",
   "timeStart": "00:01:23.450",
   "timeStop": "00:01:28.000",
-  "positionNoGos": [
-    {
-      "xMin": 25.0,
-      "xMax": 75.0,
-      "yMin": 85.0,
-      "yMax": 95.0
-    }
-  ],
   "notes": "Avoid the lower third; burned-in location text appears here.",
   "tags": ["#action-sync", "#needs-review"],
   "metadata": {
@@ -78,15 +134,11 @@ The `Header` is a global configuration object that sits at the beginning of ever
 | Property             | Type     | Description                                                                                                                       |
 | -------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `speakers`           | `Object` | A dictionary mapping unique `speakerID` integers to their default `speaker` object values (names and descriptions). These default values will be used if a `speakerID` is used but no other details are given.                     |
-| `supportedLanguages` | `Object` | Key-value pairs of ISO 639-1 language codes used in the file to their human-readable names (e.g., `{"pt-BR": "Brazilian Portuguese"}`). |
-
-Groups;
-`structuredTimeline`
-
+| `supportedLanguages` | `Object` | Key-value pairs of language codes used in the file to their human-readable names. If a ISO 639-1 code is available, please use this, otherwise custom codes are allowed (e.g., `{"pt-BR": "Brazilian Portuguese"}`, `{"SIM": "Simlish (a made-up language)"}`). |
 
 ---
 
-### Example Representation
+### Example (`Header`)
 
 ```json
 {
@@ -117,9 +169,9 @@ Groups;
 
 ## Speech
 
-_Inherits from:_ [`Block`](#block)
+_Inherits from:_ [`block`](#block)
 
-The `Speech` class represents ways of communicating that have well-established lexical meaning. This includes spoken languages, signed languages, and fictitious/constructed languages. `Speech` opperates at a Block-level, which represents a single chunk or unit of speech/signing to be communicated, and a Segement-level, in which particular words or phrases in the Speech Block can be given distinct customization parameters. 
+The `Speech` class represents ways of communicating that have well-established lexical meaning. This includes spoken languages, signed languages, and fictitious/constructed languages. `Speech` opperates at a block-level, which represents a single chunk or unit of speech/signing to be communicated, and a Segement-level, in which particular words or phrases in the Speech block can be given distinct customization parameters. 
 
 ### Block-Level Properties
 
@@ -131,7 +183,7 @@ These properties apply to the entire speech event.
 | `source`         | `Object`         | Spatial and diegetic information about where the communication originates.                                               |
 | `lexicalContent` | `Object`         | The verbatim communication (i.e. what was said or signed) or its translations.                                                        |
 | `importance`     | `Integer`        | A 1-5 scale indicating the subjective priority of captioning this event (1 = Niche/Extremely low priority, 5 = Crucial).          |
-| `annotations`    | `Object`         | Block-level defaults for manner of speech and sonic properties. These apply to all segments unless overridden at the segment level.           |
+| `speechDetails`    | `Object`         | Block-level values for manner of speech and sonic properties. These apply to all segments unless overridden at the segment level. |
 | `segments`       | `Array<Segment>` | An ordered list of `Segment` objects breaking the block down into smaller timed units (e.g., words, phrases, syllables). |
 
 ---
@@ -145,56 +197,75 @@ Default `speaker` properties are defined in the `Header`. If there are any diffe
 | Property          | Type      | Description                                                                                                                             |
 | ----------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `speakerID`       | `Integer` | A unique integer value used to identify a speaker in the project. This ID could be shared across videos (e.g., across episodes of a show). |
-| `narrativeName`   | `String`  | The name the character is known by in the narrative (e.g., `"Sarah"`, `"Prof. X"`). NOTE: Some characters speak before their names are revealed. In this case, it is recommended to input a null value of `""` in the narrativeName until the audience knows their name.  |
-| `descriptiveName` | `String`  | A physical or contextual description (e.g., `"Man in red hat"`). NOTE: Some contextual descriptors like `"Mom"` or `"CEO"` should only be used if this description is already clearly established.|
-| `spoilerName`     | `String`  | The name to be displayed if character identity `"spoilers"` are desired. For example, if a character's identity is masked or hidden, say as `Superhero X`, but later revelaed to be a named character, say `Jane Doe`, then the `spoilerName` for both `Superhero X` and `Jane Doe` would be `Jane Doe`. |
+| `narrativeName`⬓   | `String`  | The name the character is known by in the narrative (e.g., `"Sarah"`, `"Prof. X"`). NOTE: Some characters speak before their names are revealed. In this case, it is recommended to input a null value of `""` in the narrativeName until the audience knows their name.  |
+| `descriptiveName`⬓ | `String`  | A physical or contextual description (e.g., `"Man in red hat"`). NOTE: Some contextual descriptors like `"Mom"` or `"CEO"` should only be used if this description is already clearly established.|
+| `spoilerName`⬓     | `String`  | The name to be displayed if character identity `"spoilers"` are desired. For example, if a character's identity is masked or hidden, say as `Superhero X`, but later revelaed to be a named character, say `Jane Doe`, then the `spoilerName` for both `Superhero X` and `Jane Doe` would be `Jane Doe`. |
 
 #### Source Object (`source`)
 
 | Property         | Type      | Description                                                                                                                           |
 | ---------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `isDiegetic`     | `Boolean` | Where the communication originates from. `true` if the source exists within the world of the video (e.g., a radio playing in a scene); `false` if external (e.g., a narrator). |
-| `visualPresence` | `Enum`    | How clearly visible the person communicating can be seen in the video. Options: `"FOCUS"`, `"CLEARLY_IN_FRAME"`, `"SOMEWHAT_IN_FRAME"` (particially obscured or only briefly in the shot), `"NOT_IN_FRAME"`.                                                       |
-| `locationDescription`       | `String`  | Descriptive location of the source (e.g., `"Behind the door"`, `"Over the PA system"`). |
+| `visualPresence` | `Enum`    | How clearly visible the person communicating can is in the video while they are communicating. Options: `"FOCUS"`, `"CLEARLY_IN_FRAME"`, `"PARTIALLY_IN_FRAME"` (particially obscured or only briefly in the shot), `"FULLY_HIDDEN_IN_FRAME"` (cannot be seen but it is known they are "in" frame e.g., behind a closed door), `"NOT_IN_FRAME"`.                                                       |
+| `locationDescription`⬓       | `String`  | Free-text description of the location of the source (e.g., `"Behind the door"`, `"Over the PA system"`, `"Circling`). |
+| `directionOffScreen` | `Enum`   | Apparent direction from which the sound is heard. Options: `LEFT`, `RIGHT`, `CENTRE`, `ABOVE`, `BELOW`, `SURROUNDING`,`UNKNOWN_OFF_SCREEN`. |
+| `locationOnScreen` | `Array <Float>`| A pair of X/Y coordinates (as 0.0-1.0 percentages) to identify the location of the sound source on screen. (e.g., "(0.8,0.2)") |
+| `movement`  | `Object` | Spatial movement of the sound, specifying its starting and ending directions.                                 |
+
+#### Movement Object (`movement`)
+
+| Property | Type   | Description                                                                |
+| -------- | ------ | -------------------------------------------------------------------------- |
+| `fromOffScreen`   | `Enum` | Starting direction of the sound, using the values defined for `directionOffScreen`. |
+| `toOffScreen`     | `Enum` | Ending direction of the sound, using the values defined for `directionOffScreen`.   |
+| `fromOnScreen`   | `Enum` | Starting on-screen location of the sound, using the X/Y values defined for `locationOnScreen`. |
+| `toOncreen`     | `Enum` | Ending on-screen location of the sound, using the X/Y values defined for `locationOnScreen`.   |
+
+::: note Basic Note
+Only one "from" and one "to" will be accepted. 
+:::
+
 
 #### Lexical Content Object (`lexicalContent`)
 
 | Property       | Type      | Description                                                                                                               |
 | -------------- | --------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `original`     | `Object`  | The verbatim communication in its primary language, keyed by ISO code (e.g., `{"es": "..."}`).                            |
-| `translations` | `Object`  | Key-value pairs of ISO language codes to translated strings (e.g., `{"en": "...", "pt": "...", "en-simplified": "..."}`). |
+| `original`⬓     | `Object`  | The verbatim communication in its primary language, keyed by ISO code (e.g., `{"es": "..."}`).                            |
+| `translations`⬓ | `Object`  | Key-value pairs of ISO language codes to translated strings (e.g., `{"en": "...", "pt": "...", "en-simplified": "..."}`). |
 | `isBurnedIn`   | `Boolean` | `true` if this specific block is already burned into the source video file as open captions; `false` otherwise |
 
-#### Annotations Object (`annotations`)
+#### Speech Details Object (`speechDetails`)
 
-_Note: This object can exist at both the Block level (as a default) and the Segment level (as an override)._
+::: note Basic Note
+This object can exist at both the block level (as a default) and the Segment level (as an override)
+:::
 
 | Property           | Type     | Description                                                                                                                                         |
 | ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `language`         | `String` | **(Segment-level only)** ISO language code overriding the block's primary language. Used for code-switching (mixed languages).                      |
-| `mannerOfSpeech`   | `String` | The affect or style of communication (e.g., `"Sarcastic"`, `"Happy"`).                                                                              |
-| `accentGeneral`    | `String` | Description of an accent in general terms, such as a country, large region, or cultural group (e.g., `"Thick Australian accent"`, `"Deaf accent"`). |
-| `accentSpecific`   | `String` | Description of a highly specific accent, such as a region within a nation (e.g., `"Thick Texan accent"`).                                           |
-| `impersonation`    | `String` | Descriptive string if the speaker is mimicking another entity (e.g., `"As Dolly Parton"`).                                                          |
-| `sonicDescription` | `String` | Environmental effects altering the sound (e.g., `"Muffled"`, `"Distorted"`).                                                                        |
-| `vocalDelivery`      | `Enum`   | The volume at which speech in particular is delivered. Options: `"WHISPER"`, `"NORMAL"`, `"SHOUT"`.                                                                                                        |
+| `language`⬓         | `String` | **(Segment-level only)** ISO language code overriding the block's primary language. Used for code-switching (mixed languages).                      |
+| `mannerOfSpeech`⬓   | `String` | The affect or style of communication (e.g., `"Sarcastic"`, `"Happy"`).                                                                              |
+| `accentGeneral`⬓    | `String` | Description of an accent in general terms, such as a country, large region, or cultural group (e.g., `"Thick Australian accent"`, `"Deaf accent"`). |
+| `accentSpecific`⬓   | `String` | Description of a highly specific accent, such as a region within a nation (e.g., `"Thick Texan accent"`).                                           |
+| `impersonation`⬓    | `String` | Descriptive string if the speaker is mimicking another entity (e.g., `"As Dolly Parton"`).                                                          |
+| `sonicDescription`⬓ | `String` | Environmental effects altering the sound (e.g., `"Muffled"`, `"Distorted"`).                                                                        |
+| `vocalDelivery`⬓      | `Enum`   | The volume at which speech in particular is delivered. Options: `"WHISPER"`, `"NORMAL"`, `"SHOUT"`.                                                                                                        |
 
 ---
 
 ### Segment-Level Properties (`Segment`)
 
-Segments are the lowest configurable units within a `Speech` block. Timing is optional at the segment level; if omitted, rendering engines should interpolate based on the parent Block's start and stop times.
+Segments are the lowest configurable units within a `Speech` block. Timing is optional at the segment level; if omitted, rendering engines should interpolate based on the parent block's start and stop times.
 
 | Property      | Type     | Description                                                                           |
 | ------------- | -------- | ------------------------------------------------------------------------------------- |
 | `content`     | `String` | The specific unit of communication (e.g., a word, syllable, or punctuation mark).     |
 | `timeStart`   | `String` | The start timestamp of this specific segment.                                         |
 | `timeStop`    | `String` | The end timestamp of this specific segment.                                           |
-| `annotations` | `Object` | Segment-specific overrides, such as language shifts or vocal effort. |
+| `speechDetails` | `Object` | Segment-specific overrides, such as language shifts or vocal effort. |
 
 ---
 
-### Example Representation
+### Example Speech (`Segment`)
 
 This example demonstrates a primarily English sentence with a Spanish phrase embedded within it, utilizing segment-level language overrides to communicate that the phrase "chico genial" is a Spanish phrase in an English sentence.
 
@@ -213,7 +284,8 @@ This example demonstrates a primarily English sentence with a Spanish phrase emb
   "source": {
     "isDiegetic": true,
     "visualPresence": "FOCUS",
-    "locationDescription": "Center stage"
+    "locationDescription": "Center stage",
+    "locationOnScreen": [0.4,0.7],
   },
   "lexicalContent": {
     "original": {
@@ -224,7 +296,7 @@ This example demonstrates a primarily English sentence with a Spanish phrase emb
     },
     "isBurnedIn": false
   },
-  "annotations": {
+  "speechDetails": {
     "mannerOfSpeech": "Casual",
     "vocalEffort": "NORMAL"
   },
@@ -236,7 +308,7 @@ This example demonstrates a primarily English sentence with a Spanish phrase emb
     {
       "content": "chico genial ",
       "timeStart": "00:01:11.200",
-      "annotations": {
+      "speechDetails": {
         "language": "es",
         "mannerOfSpeech": "Enthusiastic"
       }
@@ -251,27 +323,26 @@ This example demonstrates a primarily English sentence with a Spanish phrase emb
 
 ## Music
 
-_Inherits from:_ [`Block`](#block)
+_Inherits from:_ [`block`](#block)
 
-The `Music` class represents a time-bounded musical event. A Music block may describe an entire musical work, an excerpt from a work, incidental music, a recurring motif, or another temporally distinct musical event.
+The `Music` class represents a time-bounded musical event. A Music block may describe an entire musical work, an excerpt from a work, incidental music, a recurring motif, or another musical event with a defined start and stop.
 
 Music descriptions may contain both structured information about the music itself and authored natural-language descriptions. Structured information allows rendering systems to adapt captions according to user preferences and available display space, while authored text provides a lightweight fallback and allows captioners to preserve descriptions that cannot easily be decomposed.
 
 ### Block-Level Properties
 
-| Property            | Type                     | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Property            | Type                     | Description    |
 | ------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`            | `Object`                 | Spatial and diegetic information about where the music originates. Uses the same `Source` object as `Speech`.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `importance`        | `Integer`                | A 1–5 scale indicating the subjective priority of captioning this musical event (1 = Niche/Extremely low, 5 = Crucial).                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `musicMetadata`     | `Object`                 | Information identifying the musical work or recording, where known.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `musicalAttributes` | `Object`                 | Structured musical characteristics such as tempo, key, and genre.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `function`          | `Array<String>`          | One or more functions the music serves within the audiovisual material.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `sonicDescription`  | `Object`                 | Perceptual characteristics of how the music sounds in this event.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `lyrics`            | `Object`                 | Lyrics occurring during this musical event, where applicable.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `displayText`       | `String`                 | Optional authored natural-language description of the musical event. May be used directly by renderers or as a fallback when richer structure is unavailable (e.g., the sentence `"Energetic drums bang on while a deep, synth bass quakes"` might be provided as a fallback to a structured representation of the two instruments).                                                                                                                                                                                                                  |
-| `descriptionUnits`  | `Array<DescriptionUnit>` | Structured descriptions of individual musically relevant objects or layers, such as instruments, rhythms, motifs, or voices.                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `source`            | `Object`                 | Spatial and diegetic information about where the music originates. Uses the same `Source` object as `Speech`.  |
+| `importance`        | `Integer`                | A 1–5 scale indicating the subjective priority of captioning this musical event (1 = Niche/Extremely low, 5 = Crucial).  |
+| `musicMetadata`     | `Object`                 | Information identifying the specific musical work or recording, where known.   |
+| `musicalAttributes` | `Object`                 | Structured musical characteristics such as tempo, key, and genre.          |
+| `musicalFunction`   | `Array<String>`          | One or more functions the music serves within the audiovisual material.       |
+| `sonicDescription`  | `Object`                 | Perceptual characteristics of how the music sounds in this event. |
+| `lyrics`            | `Object`                 | Lyrics occurring during this musical event, where applicable. |
+| `displayText`⬓      | `String`                 | Optional authored natural-language description of the musical event. May be used directly by renderers or as a fallback when richer structure is unavailable (e.g., the sentence `"Energetic drums bang on while a deep, synth bass quakes"` might be provided as a fallback to a structured representation of the two instruments). |
+| `descriptionUnits`  | `Array<DescriptionUnit>` | Structured descriptions of individual musically relevant objects or layers, such as instruments, rhythms, motifs, or voices.  |
 | `segments`          | `Array<MusicSegment>`    | Optional timed subdivisions of the musical event. Segment-level values override corresponding block-level values. When a segment supplies a nested object, only the properties explicitly supplied by the segment override the corresponding block-level properties. Other properties continue to inherit from the parent block. For example, a block may define `"QUIET"` as its `loudness`, while a segment may override this with `"LOUD"`. The override applied only to that segment; other properties continue to inherit from the parent block. |
-|                     |
 
 ---
 
@@ -283,8 +354,8 @@ Common metadata is represented through explicitly defined properties. Less commo
 
 | Property             | Type            | Description                                                                                      |
 | -------------------- | --------------- | ------------------------------------------------------------------------------------------------ |
-| `title`              | `String`        | Title of the musical work or recording.                                                          |
-| `artist`             | `String`        | Primary credited artist or performer.                                                            |
+| `title`⬓              | `String`        | Title of the musical work or recording.                                                          |
+| `artist`⬓             | `String`        | Primary credited artist or performer.                                                            |
 | `year`               | `Integer`       | Year of release, where known.                                                                    |
 | `album`              | `String`        | Album or collection containing the recording.                                                    |
 | `composer`           | `Array<String>` | Composer or composers of the musical work.                                                       |
@@ -293,7 +364,7 @@ Common metadata is represented through explicitly defined properties. Less commo
 | `identifiers`        | `Object`        | Known external identifiers, expressed as key-value pairs using the identifier scheme as the key. |
 | `additionalMetadata` | `Object`        | Additional metadata not represented by the predefined properties.                                |
 
-#### Example
+#### Example (`musicMetadata`)
 
 ```json
 "musicMetadata": {
@@ -320,13 +391,13 @@ Common metadata is represented through explicitly defined properties. Less commo
 | -------- | --------------- | ------------------------------------------------------------------------------------------------ |
 | `bpm`    | `Float`         | Approximate tempo in beats per minute.                                                           |
 | `key`    | `String`        | Musical key, where identifiable and relevant.                                                    |
-| `genre`  | `Array<String>` | One or more genres or musical styles associated with the event (e.g., `["synth-pop", "dance"]`). |
+| `genre`⬓  | `Array<String>` | One or more genres or musical styles associated with the event (e.g., `["synth-pop", "dance"]`). |
 
 ---
 
-### Function (`function`)
+### Function (`musicalFunction`)
 
-`function` describes what the music appears to contribute to the audiovisual material. It is distinct from `importance`: a function describes the role of the music, whereas `importance` concerns the priority of captioning the event.
+`musicalFunction` describes what the music appears to contribute to the audiovisual material. It is distinct from `importance`: a function describes the role of the music, whereas `importance` concerns the priority of captioning the event.
 
 Zero or more functions may be specified.
 
@@ -336,12 +407,12 @@ Current values are:
 - `CONVEY_PRESENCE_ABSENCE_PLACE_TIME`
 - `CONNECT_TO_CULTURAL_TOPICS`
 
-Further functions may be added as the specification develops.
+Further functions may be added.
 
-#### Example
+#### Example (`musicalFunction`)
 
 ```json
-"function": [
+"musicalFunction": [
   "SET_MOOD_TONE",
   "CONVEY_PRESENCE_ABSENCE_PLACE_TIME"
 ]
@@ -355,26 +426,34 @@ Further functions may be added as the specification develops.
 
 | Property      | Type     | Description                                                                                          |
 | ------------- | -------- | ---------------------------------------------------------------------------------------------------- |
-| `description` | `String` | Free-form description of relevant sonic qualities, such as `"muffled"`, `"distorted"`, or `"tinny"`. |
-| `loudness`    | `Enum`   | Loudness relative to other sounds in the scene. Options: `"QUIET"`, `"MEDIUM"`, `"LOUD"`.            |
-| `frequency`   | `Object` | Optional description of the frequency characteristics of the event.                                  |
-
-#### Frequency Object
-
-The representation of frequency characteristics remains provisional. This is intended to support viewers who may find it challenging to perceive some frequencies but not others (e.g., someone who may want musical events with predominantly high-frequency content to be captioned more consistently because of hearing loss at higher frequencies).
-
-| Property        | Type   | Description                                                       |
-| --------------- | ------ | ----------------------------------------------------------------- |
-| `dominantRange` | `Enum` | Predominant frequency range. Options: `"LOW"`, `"MID"`, `"HIGH"`. |
-
-
-<!-- 
-::: issue Issue Notice
-I had a reference to an additional "ML profile" with low, medium, and high values. I don't have a note describing what this is, and, er, I forgot. —Caluã
-:::
--->
+| `description`⬓ | `String` | Free-text description of relevant sonic qualities, such as `"muffled"`, `"distorted"`, or `"tinny"`. |
+| `relativeLoudness`    | `Enum`   | The loudness of the music relative to other sounds in the scene. Options: `"EXTREMELY_QUIET"`, `"VERY_QUIET"`, `"QUIET"`, `"MEDIUM"`, `"LOUD"`, `"VERY_LOUD"`. Taken from (Sridhar, 2026).             |
+| `frequencyRangeEnergies`   | `Object` | Key-value pairs of the approximate average energy of the music in the 10 standard audiometric bands. NOTE: This is something very likely to be done by a computer. Keys are the frequencies in Hz with a "k" indicating thousand (125, 250, 500, 1k, 2k, 3k, 4k, 6k, 8k, 10k) and the values are classes of energey ("low", "medium-low", "medium", "medium-high", "high") E.g., (`"125"` : `"high"`, `"250"` : `"medium-high"`, etc.) From (Sridhar, 2026).
 
 ---
+
+#### Example (`sonicDescription`)
+
+```json
+{
+  "sonicDescription": {
+    "description": "muffled, as if playing from behind a closed door",
+    "relativeLoudness": "QUIET",
+    "frequencyRangeEnergies": {
+      "125": "high",
+      "250": "medium-high",
+      "500": "medium",
+      "1k": "medium-low",
+      "2k": "low",
+      "3k": "low",
+      "4k": "low",
+      "6k": "low",
+      "8k": "low",
+      "10k": "low"
+    }
+  }
+}
+```
 
 ### Lyrics Object (`lyrics`)
 
@@ -382,11 +461,11 @@ I had a reference to an additional "ML profile" with low, medium, and high value
 
 | Property       | Type      | Description                                                             |
 | -------------- | --------- | ----------------------------------------------------------------------- |
-| `original`     | `Object`  | Lyrics in their original language, keyed by ISO language code.          |
-| `translations` | `Object`  | Optional translations, keyed by ISO language code.                      |
+| `original`⬓     | `Object`  | Lyrics in their original language, keyed by ISO language code.          |
+| `translations`⬓ | `Object`  | Optional translations, keyed by ISO language code.                      |
 | `isBurnedIn`   | `Boolean` | `true` if the lyrics are already displayed as part of the source video. |
 
-#### Example
+#### Example (`lyrics`)
 
 ```json
 "lyrics": {
@@ -430,25 +509,25 @@ Descriptors associated with an anchor do not override corresponding block-level 
 | ------------- | --------------- | -------------------------------------------------- |
 | `anchor`      | `Object`        | The primary musical element described by the unit. |
 | `descriptors` | `Array<Object>` | Structured descriptors associated with the anchor. |
-| `displayText` | `String`        | Optional authored rendering of the complete unit.  |
+| `displayText`⬓ | `String`        | Optional authored rendering of the complete unit.  |
 
 #### Anchor Object
 
 | Property | Type     | Description                                                                                              |
 | -------- | -------- | -------------------------------------------------------------------------------------------------------- |
 | `type`   | `String` | Semantic category of the anchor, such as `"instrument"`, `"voice"`, `"rhythm"`, `"motif"`, or `"music"`. |
-| `value`  | `String` | Human-readable identification of the anchor, such as `"banjo"`, `"bongo"`, or `"Woody's theme"`.         |
+| `value`⬓  | `String` | Human-readable identification of the anchor, such as `"banjo"`, `"bongo"`, or `"Woody's theme"`.         |
 
 #### Descriptor Object
 
 | Property | Type     | Description                                                                                            |
 | -------- | -------- | ------------------------------------------------------------------------------------------------------ |
 | `type`   | `String` | Semantic role of the descriptor, such as `"quality"`, `"action"`, `"manner"`, or `"affectiveQuality"`. |
-| `value`  | `String` | Descriptive value associated with the anchor.                                                          |
+| `value`  | `String`⬓ | Descriptive value associated with the anchor.                                                          |
 
 The descriptor vocabulary is intentionally extensible. Renderers should not assume that the order of descriptors corresponds to their relative importance or necessarily to their surface order in a particular language.
 
-#### Example
+#### Example (`descriptionUnits`)
 
 ```json
 "descriptionUnits": [
@@ -523,9 +602,12 @@ Timing is optional. Where omitted, rendering systems may infer timing from the p
 | `displayText`      | `String`                 | Optional authored description specific to the segment.              |
 | `descriptionUnits` | `Array<DescriptionUnit>` | Optional structured descriptions specific to the segment.           |
 
-## Properties omitted from a segment inherit their values from the parent Music block.
+::: note Basic Note
+Properties omitted from a segment inherit their values from the parent Music block.
+:::
 
-### Example Representation
+
+### Example (`MusicSegment`)
 
 ```json
 {
@@ -537,7 +619,7 @@ Timing is optional. Where omitted, rendering systems may infer timing from the p
 
   "source": {
     "isDiegetic": true,
-    "visualPresence": "NOT_IN_SHOT",
+    "visualPresence": "NOT_IN_FRAME",
     "locationDescription": "Radio behind the kitchen door"
   },
 
@@ -641,9 +723,9 @@ Timing is optional. Where omitted, rendering systems may infer timing from the p
 
 ## Sound Effects
 
-**Inherits from:** [`Block`](#block)
+**Inherits from:** [`block`](#block)
 
-The `SoundEffect` class represents a time-bounded non-lexical, non-musical sound event. A SoundEffect block may describe an individual sound, a sequence of related sounds, a continuous environmental sound, or another temporally distinct auditory event.
+The `SoundEffect` class represents a time-bounded non-lexical, non-musical sound event. A SoundEffect block may describe an individual sound, a sequence of related sounds, a continuous environmental sound, or another sound event with a defined start and stop.
 
 Sound effect descriptions may contain both structured information about the sound itself and authored natural-language descriptions. Structured information allows rendering systems to adapt captions according to user preferences and available display space, while authored text provides a lightweight fallback and allows captioners to preserve descriptions that cannot easily be decomposed.
 
@@ -653,7 +735,7 @@ Sound effect descriptions may contain both structured information about the soun
 | ------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `source`           | `Object`                    | Spatial and diegetic information about where the sound originates. Uses the same `Source` object as `Speech` and `Music`.                                    |
 | `importance`       | `Integer`                   | A 1–5 scale indicating the subjective priority of captioning this event (1 = Niche/Extremely low, 5 = Crucial).                                              |
-| `soundMetadata`    | `Object`                    | Information identifying a specific or culturally recognisable sound, or information about its production, where known.                                       |
+| `soundRecognisedDetails`    | `Object`                    | Information identifying a specific or culturally recognisable sound, or information about its production, where known.                                       |
 | `function`         | `Array<String>`             | One or more functions the sound serves within the audiovisual material.                                                                                      |
 | `sonicDescription` | `Object`                    | Perceptual characteristics of how the sound is heard in the scene.                                                                                           |
 | `displayText`      | `String`                    | Optional authored natural-language description of the sound effect. May be used directly by renderers or as a fallback when richer structure is unavailable. |
@@ -662,9 +744,9 @@ Sound effect descriptions may contain both structured information about the soun
 
 ---
 
-### Sound Metadata Object (`soundMetadata`)
+### Sound Recognised Details Object (`soundRecognisedDetails`)
 
-`soundMetadata` identifies a specific or culturally recognisable sound, or provides information about the production of the sound, where this information is known. All fields are optional.
+`soundRecognisedDetails` identifies a specific or culturally recognisable sound, or provides information about the production of the sound, where this information is known. All fields are optional.
 
 | Property             | Type      | Description                                                                            |
 | -------------------- | --------- | -------------------------------------------------------------------------------------- |
@@ -674,13 +756,13 @@ Sound effect descriptions may contain both structured information about the soun
 | `source`             | `String`  | Original work, collection, recording, or other source from which the sound originates. |
 | `performer`          | `String`  | Performer responsible for the sound, where applicable.                                 |
 | `recordingTechnique` | `String`  | Information about how the sound was recorded or produced, where relevant.              |
-| `identifiers`        | `Object`  | External or domain-specific identifiers, where available.                              |
+| `identifiers`        | `Object`  | External or domain-specific identifiers, where available. Most relevant to those using sound effect libraries, etc. |
 | `additionalMetadata` | `Object`  | Additional metadata not represented by the predefined properties.                      |
 
 Example:
 
 ```json
-"soundMetadata": {
+"soundRecognisedDetails": {
   "name": "Wilhelm scream",
   "category": "Human vocalisation",
   "year": 1951,
@@ -703,99 +785,8 @@ Example:
 
 ### Source (`source`)
 
-Sound Effects use the same `Source` object as [`Speech`](#source-object-source) and `Music`. This describes whether a sound is diegetic, the visual presence of its source, and its location within the scene.
+Sound Effects use the same `Source` object as [`Speech`](#source-object-source) and `Music`. 
 
-Sound Effects may also contain additional spatial information describing the apparent direction and movement of a sound. These properties are proposed as extensions to the shared `Source` object and may also be applicable to Speech and Music.
-
-| Property    | Type     | Description                                                                                                            |
-| ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `direction` | `Enum`   | Apparent direction from which the sound is heard. Options: `LEFT`, `RIGHT`, `CENTRE`, `ABOVE`, `BELOW`, `SURROUNDING`. |
-| `movement`  | `Object` | Optional spatial movement of the sound, specifying its starting and ending directions.                                 |
-
-#### Movement Object (`movement`)
-
-| Property | Type   | Description                                                                |
-| -------- | ------ | -------------------------------------------------------------------------- |
-| `from`   | `Enum` | Starting direction of the sound, using the values defined for `direction`. |
-| `to`     | `Enum` | Ending direction of the sound, using the values defined for `direction`.   |
-
-####
-
-**Example 1: Stationary sound source**
-
-The following example describes a telephone ringing in an adjacent room to the left of the viewer.
-
-```json
-{
-  "source": {
-    "isDiegetic": true,
-    "visualPresence": "NOT_IN_SHOT",
-    "locationDescription": "Inside the neighbouring room",
-    "direction": "LEFT"
-  }
-}
-```
-
-The telephone is not visible, but its sound originates from the left. As the sound remains stationary, no `movement` property is required.
-
-**Example 2: Moving sound source**
-
-The following example describes an aeroplane flying overhead, with its engine noise moving from left to right.
-
-```json
-{
-  "source": {
-    "isDiegetic": true,
-    "visualPresence": "CLEARLY_IN_SHOT",
-    "locationDescription": "An aeroplane flying overhead",
-    "direction": "LEFT",
-    "movement": {
-      "from": "LEFT",
-      "to": "RIGHT"
-    }
-  }
-}
-```
-
-The engine noise initially comes from the left and moves towards the right as the aeroplane passes overhead. The `movement` object describes this directional change over the duration of the event.
-
-<!-- TODO:
-- SHARED SOURCE OBJECT:
-  Direction and movement are proposed additions to the existing Source
-  object used by Speech and Music. If agreed, these properties should
-  be incorporated into the shared definition rather than maintained
-  separately within SoundEffect.
-
-- DIRECTION:
-  Confirm the proposed enum values: LEFT, RIGHT, CENTRE, ABOVE,
-  BELOW, SURROUNDING.
-  Consider whether SURROUNDING should instead represent a separate
-  spatial characteristic, since it describes a diffuse rather than
-  directional source.
-
-- MOVEMENT:
-  The proposed from/to structure supports straightforward directional
-  movement but does not fully represent more complex trajectories.
-  Consider whether additional movement types (e.g., CIRCLING,
-  APPROACHING, RECEDING) are necessary.
-  Clarify how direction relates to movement.from when both are supplied,
-  to avoid redundant or contradictory values.
-
-- SEGMENT-LEVEL CHANGES:
-  Use SoundEffect segments to represent changes in direction, movement
-  and visualPresence over time, following the inheritance/override
-  approach established by Music.
-  Confirm that nested Source properties can be overridden independently
-  at segment level.
-
-- FUTURE EXAMPLE:
-  Consider a more complex example in the Sound Effect Segments section:
-  Tinker Bell's magical chimes begin off-screen, swirl from left to
-  right, and become associated with a visible source when she enters
-  the shot. This could demonstrate spatial movement, changes in
-  visualPresence and timed segment-level overrides.
-
--->
 
 ### Importance (`importance`)
 
@@ -804,15 +795,6 @@ The `importance` property uses the same 1–5 scale as `Speech` and `Music`, ind
 Importance reflects the extent to which omitting the sound could affect a viewer's interpretation or understanding of the audiovisual content. It does not necessarily correspond to the loudness or prominence of the sound.
 
 For example, a quiet door unlocking may be crucial to understanding a scene, while a loud but incidental background noise may have relatively low importance.
-
-<!-- TODO:
-- Confirm that Sound Effects should use the existing shared
-  1–5 importance scale.
-- Consider whether additional guidance or examples are needed
-  to support consistent importance ratings across captioners.
-- Confirm whether importance can be overridden at segment level
-  when the significance of a sound changes over time.
--->
 
 ---
 
@@ -847,16 +829,6 @@ A quiet metallic click might indicate a door being unlocked, revealing that some
 
 Although the sound may be quiet, it could have high `importance` because it communicates a significant narrative development.
 
-<!-- TODO:
-- Confirm whether these additional narrative functions are useful
-  and sufficiently distinct from the existing Music functions.
-
-- Consider whether CONVEY_ACTION_EVENT and
-  REVEAL_NARRATIVE_INFORMATION overlap, and whether both are needed.
-
-- Consider whether these functions should be shared across Speech,
-  Music and Sound Effects rather than defined separately.
--->
 
 ---
 
@@ -869,18 +841,27 @@ The structure follows the `sonicDescription` object defined for Music, allowing 
 | Property      | Type     | Description                                                                                                          |
 | ------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
 | `description` | `String` | Free-form description of relevant sonic qualities, such as `"metallic"`, `"muffled"`, `"echoing"`, or `"crackling"`. |
-| `loudness`    | `Enum`   | Perceived loudness relative to other sounds in the scene. Options: `QUIET`, `MEDIUM`, `LOUD`.                        |
-| `frequency`   | `Object` | Optional description of the frequency characteristics of the sound effect. Uses the same structure as Music.         |
+| `relativeLoudness`    | `Enum`   | Relative loudness of the sound effect. Uses the same structure as Music.                       |
+| `frequencyRangeEnergies`   | `Object` | Description of the frequency characteristics of the sound effect. Uses the same structure as Music.         |
 
 #### Example
 
 ```json
 "sonicDescription": {
   "description": "Sharp, metallic, with a lingering echo",
-  "loudness": "LOUD",
-  "frequency": {
-    "dominantRange": "HIGH"
-  }
+  "relativeLoudness": "QUIET",
+  "frequencyRangeEnergies": {
+      "125": "high",
+      "250": "medium-high",
+      "500": "medium",
+      "1k": "medium-low",
+      "2k": "low",
+      "3k": "low",
+      "4k": "low",
+      "6k": "low",
+      "8k": "low",
+      "10k": "low"
+    }
 }
 ```
 
@@ -890,55 +871,6 @@ This example describes a loud, high-pitched metallic sound with a lingering echo
 - Consider whether sonicDescription should be defined as a shared
   object across Speech, Music and Sound Effects.
 
-- Confirm whether the existing loudness values (QUIET, MEDIUM, LOUD)
-  provide sufficient granularity for sound effects.
-
-- Consider whether a single free-text description is sufficient
-  for perceptual qualities, or whether structured descriptors
-  would better support filtering and personalised rendering.
-
-- Clarify the distinction between sonicDescription and
-  descriptionUnits to avoid duplicating information.
-
-- Confirm whether sonicDescription properties can be overridden
-  at segment level to represent changes in the sound over time.
--->
-
-#### Frequency Object (`frequency`)
-
-The `frequency` object describes the predominant frequency characteristics of a sound effect. It follows the same structure as the Frequency object defined for Music.
-
-This information may support personalised caption rendering, particularly for viewers who have difficulty perceiving sounds within certain frequency ranges.
-
-| Property        | Type   | Description                                                                     |
-| --------------- | ------ | ------------------------------------------------------------------------------- |
-| `dominantRange` | `Enum` | Predominant frequency range of the sound effect. Options: `LOW`, `MID`, `HIGH`. |
-
-#### Example
-
-```json
-"frequency": {
-  "dominantRange": "HIGH"
-}
-```
-
-This example could describe a high-pitched electronic beep or whistle.
-
-<!-- TODO:
-- Confirm whether LOW, MID and HIGH provide sufficient
-  granularity for sound effects.
-
-- Consider how to represent sounds containing multiple
-  prominent frequency ranges, such as explosions or machinery.
-
-- Determine whether frequency boundaries should be formally
-  defined or remain perceptual categories.
-
-- Consider whether frequency should become a shared object
-  across Speech, Music and Sound Effects.
-
-- Retain the unresolved question from Music regarding
-  the proposed ML profile and its intended purpose.
 -->
 
 ---
@@ -1179,7 +1111,7 @@ The following example represents an engine starting, idling and then revving.
   "displayText": "An engine starts, idles, then revs loudly",
   "source": {
     "isDiegetic": true,
-    "visualPresence": "CLEARLY_IN_SHOT",
+    "visualPresence": "CLEARLY_IN_FRAME",
     "locationDescription": "A car parked in the foreground"
   },
   "sonicDescription": {
@@ -1297,7 +1229,7 @@ Each segment describes a distinct phase of the event. The final segment override
   separate SoundEffect blocks are more appropriate.
 
 - METADATA:
-  Consider whether soundMetadata should remain exclusively
+  Consider whether soundRecognisedDetails should remain exclusively
   at block level or whether metadata changes are meaningful
   at segment level.
 -->
@@ -1333,7 +1265,7 @@ The following example describes a sound that develops from a faint mechanical wh
   "timeStop": 25,
   "source": {
     "isDiegetic": true,
-    "visualPresence": "NOT_IN_SHOT"
+    "visualPresence": "NOT_IN_FRAME"
   },
   "importance": 4,
   "function": ["SET_MOOD_TONE", "CONVEY_PRESENCE_ABSENCE_PLACE_TIME"],
@@ -1552,7 +1484,7 @@ The `function` property distinguishes between sounds that establish mood or pres
 
 Segment-level values override corresponding block-level properties. For nested objects, only explicitly supplied properties are overridden, while other values continue to be inherited.
 
-The example deliberately omits `soundMetadata`, as it describes generic helicopter and weapon sounds rather than a particular recording or recognisable sound associated with a specific work. However, if the example instead featured the distinctive sound of a TIE fighter from _Star Wars_, `soundMetadata` could identify the sound and its fictional origin. This would help distinguish a culturally recognisable sound effect from a generic description of an engine or spacecraft, while `sonicDescription` would continue to describe its audible characteristics.
+The example deliberately omits `soundRecognisedDetails`, as it describes generic helicopter and weapon sounds rather than a particular recording or recognisable sound associated with a specific work. However, if the example instead featured the distinctive sound of a TIE fighter from _Star Wars_, `soundRecognisedDetails` could identify the sound and its fictional origin. This would help distinguish a culturally recognisable sound effect from a generic description of an engine or spacecraft, while `sonicDescription` would continue to describe its audible characteristics.
 
 <!-- TODO:
 - PROGRESSIVE IDENTIFICATION:
@@ -1628,13 +1560,13 @@ The example deliberately omits `soundMetadata`, as it describes generic helicopt
   be represented as separate, related SoundEffect blocks.
 
 - METADATA:
-  Consider adding a separate example demonstrating soundMetadata
+  Consider adding a separate example demonstrating soundRecognisedDetails
   for an identifiable recording or culturally recognisable sound.
 -->
 
 ## Misc
 
-*Inherits from:* [`Block`](#block)
+*Inherits from:* [`block`](#block)
 
 The `Misc` class represents caption information that is not directly present in the audio. Most often this is non-speech visual information, such as a translation of a sign written in another language, a correction of something stated on screen, or a news headline. Misc blocks may also carry information that a captioner or researcher chooses to add for a particular audience, such as descriptions of important visual events for viewers with low vision.
 
@@ -1734,15 +1666,6 @@ Further values may be added as the specification develops.
     }
   },
 
-  "positionNoGos": [
-    {
-      "xMin": 30.0,
-      "xMax": 70.0,
-      "yMin": 10.0,
-      "yMax": 25.0
-    }
-  ],
-
   "notes": "Translates the German pub sign 'Das Weiße Kaninchen' shown above the door.",
 
   "tags": [
@@ -1787,4 +1710,10 @@ The intial version of the Rich Captioning Specifications was designed by Benjami
 - **When in doubt, include:**
   - This spec sheet is primarily for research applications. We don't yet know which of these will be used and which won't. We include it all at this stage, and will trim things down at a later stage. 
 
+# Bibliography 
+
+Sridhar, Sripathi, et al. "MixCards: Evaluating Structured Descriptions of Multi-Source Sound Scenes." arXiv preprint arXiv:2610.38276 (2026).
+
 # Change Log
+
+- 7 Dec 2026: Added the `structuredTimeline` object; 
