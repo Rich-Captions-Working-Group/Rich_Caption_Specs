@@ -439,7 +439,7 @@ Music descriptions may contain both structured information about the music itsel
 
 ### Music Metadata Object (`musicMetadata`)
 
-`musicMetadata` identifies the musical work or recording when this information is known. All fields are optional.
+`musicMetadata` identifies the musical work or recording when this information is known.
 
 Common metadata is represented through explicitly defined properties. Less common metadata may be included using `additionalMetadata`, allowing the format to remain extensible without requiring a predefined field for every possible music-industry metadata standard.
 
