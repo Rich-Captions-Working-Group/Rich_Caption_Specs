@@ -410,7 +410,13 @@ This example demonstrates a primarily English sentence with a Spanish phrase emb
       "content": "over here.",
       "timeStart": "00:01:12.000"
     }
-  ]
+  ],
+  "metadata": {
+    "blockID": "550e8400-e29b-41d4-a716-446655440001",
+    "author": "JaneDoe_Editor",
+    "createdAt": "2026-07-01T14:30:00Z",
+    "updatedAt": "2026-07-01T15:10:00Z"
+  }
 }
 ```
 
@@ -778,7 +784,7 @@ Properties omitted from a segment inherit their values from the parent Music blo
   "tags": ["#party", "#recurring-theme"],
 
   "metadata": {
-    "blockID": "550e8400-e29b-41d4-a716-446655440001",
+    "blockID": "550e8400-e29b-41d4-a716-446655440002",
     "author": "JaneDoe_Editor",
     "createdAt": "2026-07-01T14:30:00Z",
     "updatedAt": "2026-07-01T15:10:00Z"
@@ -1037,15 +1043,18 @@ The following example represents an engine starting, idling and then revving.
   "timeStart": "00:01:10.000",
   "timeStop": "00:01:18.000",
   "displayText": "An engine starts, idles, then revs loudly",
+
   "source": {
     "isDiegetic": true,
     "visualPresence": "CLEARLY_IN_FRAME",
     "locationDescription": "A car parked in the foreground"
   },
+
   "sonicDescription": {
     "relativeLoudness": "MEDIUM",
     "description": "Low mechanical rumbling"
   },
+
   "segments": [
     {
       "timeStart": "00:01:10.000",
@@ -1066,6 +1075,7 @@ The following example represents an engine starting, idling and then revving.
         }
       ]
     },
+
     {
       "timeStart": "00:01:12.000",
       "timeStop": "00:01:15.000",
@@ -1085,6 +1095,7 @@ The following example represents an engine starting, idling and then revving.
         }
       ]
     },
+    
     {
       "timeStart": "00:01:15.000",
       "timeStop": "00:01:18.000",
@@ -1107,7 +1118,15 @@ The following example represents an engine starting, idling and then revving.
         }
       ]
     }
-  ]
+  ],
+
+  "metadata": {
+    "blockID": "550e8400-e29b-41d4-a716-446655440003",
+    "author": "JaneDoe_Editor",
+    "createdAt": "2026-07-01T14:30:00Z",
+    "updatedAt": "2026-07-01T15:10:00Z"
+  }
+
 }
 ```
 
@@ -1365,7 +1384,15 @@ The following example describes a sound that develops from a faint mechanical wh
         }
       ]
     }
-  ]
+  ],
+
+
+  "metadata": {
+    "blockID": "550e8400-e29b-41d4-a716-446655440004",
+    "author": "JaneDoe_Editor",
+    "createdAt": "2026-10-10T14:00:00Z",
+    "updatedAt": "2026-10-10T14:05:00Z"
+  }
 }
 
 ```
@@ -1489,7 +1516,7 @@ Further values may be added as the specification develops. Multiple values can b
   ],
 
   "metadata": {
-    "blockID": "550e8400-e29b-41d4-a716-446655440002",
+    "blockID": "550e8400-e29b-41d4-a716-446655440005",
     "author": "JaneDoe_Editor",
     "createdAt": "2026-10-10T14:00:00Z",
     "updatedAt": "2026-10-10T14:05:00Z"
