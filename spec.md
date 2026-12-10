@@ -314,7 +314,7 @@ Default `speaker` properties are defined in the `Header`. If there are any diffe
 ::: note Basic Note
 Sometimes characters change or evolve over the course of a video. It is up to the captioner to determine if this change is significant enough for them to be a new "character". 
 For example, are "Batman" and "Bruce Wayne" different characters? What about "Young Forrest Gump" and "Forrest Gump" (when he is an adult)? 
-We recommend using “versioned” speakerIDs for related speakers (e.g.,  Forst Gump might be “1_adult”, and Forrest as a child might be “1_young”).
+We recommend using “versioned” speakerIDs for related speakers (e.g.,  Forrest Gump might be “1_adult”, and Forrest as a child might be “1_young”).
 :::
 
 
