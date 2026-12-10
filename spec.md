@@ -291,7 +291,7 @@ These properties apply to the entire speech event.
 | `lexicalContent` | `Object`         | The verbatim communication (i.e. what was said or signed) or its translations.  |
 | `speechDetails`    | `Object`         | Block-level values for manner of speech and sonic properties. These apply to all segments unless overridden at the segment level. |
 | `segments`       | `Array<Segment>` | An ordered list of `Segment` objects breaking the block down into smaller timed units (e.g., words, phrases, syllables). |
-|`source` |`Object` | The origin or cause of a sound or communication event.|
+| [`source`](#source-object-source) |`Object` | The origin or cause of a sound or communication event. |
 |`sonicDescription`|`Object` | The sonic characteristics of the communication, including relative loudness and frequency information. The common `sonicDescription` property. |
 | `importance`     | `Enum`        | The extent to which omitting the sound could affect a viewer's interpretation or understanding of the audiovisual content. It does not necessarily correspond to the loudness or prominence of the sound. Options are: `NOT_AT_ALL_IMPORTANT`, `SOMEWHAT_IMPORTANT`, `MODERATELY_IMPORTANT`, `VERY_IMPORTANT` and `EXTREMELY_IMPORTANT`. |
 
