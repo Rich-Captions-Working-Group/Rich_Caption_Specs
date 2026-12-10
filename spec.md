@@ -74,6 +74,10 @@ The `Header` is a global configuration object that sits at the beginning of ever
 | ------ | -------- | --------|
 |`aspectRatio` | `String` | The aspect ratio the caption file was composed for. E.g., `"16:9"` or `"4:5"`.|
 |`associatedVideoFile`|`String`| The exact filename of the video used to generate the captions. E.g., `"Titanic_FinalEdit_Last_FINAL.mp4"`|
+| `createdAt`* | `String` | An ISO 8601 timestamp indicating when the block was generated.                   |
+| `updatedAt`* | `String` | An ISO 8601 timestamp indicating when the file was last modified.     |
+| `createdBy`*    | `String` | The identifier of the user, system, or program that created the file.           |
+| `lastEditedBy`*    | `String` | The identifier of the user, system, or program that last edited the file.           |
 
 
 ### Structured Timeline Object (`structuredTimeline`)
