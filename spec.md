@@ -107,15 +107,15 @@ A marker with a null `markerTimeStart` and `markerTimeEnd` is valid and can serv
 
 ```json
 
-"structuredTimeline":
-{ "markerList": 
-  {"marker": {
-    "type": "MUSIC_EVENT",
-    "markerTimeStart": "00:01:23.450",
-    "markerTimeEnd": "00:03:23.450",
-    "markedIntervalID": "OpeningSong"
+"structuredTimeline": { 
+  "markerList": [
+    "marker": {
+      "type": "MUSIC_EVENT",
+      "markerTimeStart": "00:01:23.450",
+      "markerTimeEnd": "00:03:23.450",
+      "markedIntervalID": "OpeningSong"
     },
-  },
+  ],
   "positionDoNotCover": [
     {
       "xMin": 0.05,
