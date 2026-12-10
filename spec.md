@@ -378,7 +378,7 @@ This example demonstrates a primarily English sentence with a Spanish phrase emb
     "isDiegetic": true,
     "visualPresence": "FOCUS",
     "locationDescription": "Centre stage",
-    "location": [0.4,0.7],
+    "location": [0.4,0.7]
   },
   "lexicalContent": {
     "original": {
