@@ -139,7 +139,7 @@ A marker with a null `markerTimeStart` and `markerTimeEnd` is valid and can serv
 
 #### Position Do Not Cover Object (`positionDoNotCover`)
 
-Each object in the `positionDoNotCover` array defines a bounding box (restricted rectangular area) on the screen using 0.0-1.0 normalised coordinates (X,Y). `0.0,0.0` represents the top-left corner, `0.5,0.5` represents the middle of the screen. An increase in X represents moving to the right of the screen, and an increase in Y represents moving towards the bottom of the screen.
+Each object in the `positionDoNotCover` array defines a bounding box (restricted rectangular area) on the screen using 0.0-1.0 normalised coordinates (X,Y). `0.0,0.0` represents the top-left corner, `0.5,0.5` represents the middle of the screen, and `1.0,1.0` represents the bottom-right corner. An increase in X represents moving to the right of the screen, and an increase in Y represents moving towards the bottom of the screen.
 
 | Property | Type    | Description  |
 | -------- | ------- | ------|
