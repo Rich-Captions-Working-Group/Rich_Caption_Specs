@@ -587,7 +587,7 @@ Descriptors associated with an anchor do not override corresponding block-level 
 | `type`   | `String` | Semantic role of the descriptor, such as `"quality"`, `"action"`, `"manner"`, or `"affectiveQuality"`. |
 | `value`⬓  | `String` | Descriptive value associated with the anchor.                                                          |
 
-The descriptor vocabulary is intentionally extensible. Renderers should not assume that the order of descriptors corresponds to their relative importance or necessarily to their surface order in a particular language.
+The descriptor vocabulary is intentionally extensible. Renderers should not assume that the order in which descriptors are listed reflects either their relative importance or their surface order in a particular language. This is especially relevant in multilingual contexts, as word order may change when `descriptionUnits` are translated. For example, the English phrase "a distant metallic sound" may be rendered in Portuguese as "um som metálico distante."
 
 #### Example (`descriptionUnits`)
 
