@@ -562,7 +562,7 @@ For the moment, description units do **not** have independent importance values.
 :::
 
 ::: note Basic Note
-Descriptors associated with an anchor do not override corresponding block-level structured properties. For example, describing an instrument as `"QUIET"` does not change the event-level `realtiveLoudness`.
+Descriptors associated with an anchor do not override corresponding block-level structured properties. For example, describing an instrument as `"quiet"` does not change the event-level `relativeLoudness`.
 :::
 
 #### Description Unit Object
